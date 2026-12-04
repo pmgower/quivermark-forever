@@ -1,11 +1,10 @@
 local ns = {}
-for _, f in ipairs({ "Ammo", "Vendors", "Finder", "Format", "Request" }) do
+for _, f in ipairs({ "Ammo", "Vendors", "Finder", "Format" }) do
   loadfile("Quivermark/Core/" .. f .. ".lua")("Quivermark", ns)
 end
-local Ammo, Vendors, Finder, Format, Request = ns.Ammo, ns.Vendors, ns.Finder, ns.Format, ns.Request
+local Ammo, Vendors, Finder, Format = ns.Ammo, ns.Vendors, ns.Finder, ns.Format
 
 local razor = Ammo.New(3030, "Razor Arrow", "arrow", 25)
-local catalog = { Ammo.New(2512, "Rough Arrow", "arrow", 1), razor, Ammo.New(3033, "Solid Shot", "shot", 25) }
 
 -- Places are given straight in yards: zone 1 is one continent, zone 2 another, zone 3 unknown.
 local function locate(spawn)
@@ -88,30 +87,6 @@ describe("Finder", function()
       locate = locate,
     })
     assert.is_nil(r[1].distance)
-  end)
-end)
-
-describe("Request", function()
-  it("asks for the best ammo for your weapon and level by default", function()
-    local items, label = Request.Items(catalog, { level = 28, kind = "arrow" }, "")
-    assert.are.same({ razor }, items)
-    assert.are.equal("Razor Arrow", label)
-  end)
-
-  it("looks for any usable ammo of your kind on 'all'", function()
-    local items = Request.Items(catalog, { level = 28, kind = "arrow" }, "all")
-    assert.are.equal(2, #items)
-  end)
-
-  it("looks up ammo by name, even without a ranged weapon", function()
-    local items = Request.Items(catalog, { level = 5 }, "solid")
-    assert.are.equal("Solid Shot", items[1].name)
-  end)
-
-  it("explains what to do without a ranged weapon or a matching name", function()
-    assert.is_nil((Request.Items(catalog, { level = 5 }, "")))
-    local _, msg = Request.Items(catalog, { level = 5, kind = "arrow" }, "pebble")
-    assert.truthy(msg:find("pebble", 1, true))
   end)
 end)
 

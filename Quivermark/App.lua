@@ -1,5 +1,6 @@
--- App: holds the vendor data once read, and answers "where's the nearest?".
-local _, ns = ...
+-- App: loads the saved settings, holds the vendor data once read, and
+-- starts the window and minimap button.
+local addonName, ns = ...
 local App = {}
 ns.App = App
 
@@ -13,14 +14,13 @@ function App.Data()
   return catalog, vendors
 end
 
--- Vendors that sell any of the items to this faction, nearest first.
-function App.Find(items, faction)
-  local _, list = App.Data()
-  return ns.Finder.Nearest({
-    vendors = list or {},
-    faction = faction,
-    items = items,
-    here = ns.Game.Here(),
-    locate = ns.Game.Locate,
-  })
-end
+local frame = CreateFrame("Frame")
+frame:RegisterEvent("ADDON_LOADED")
+frame:SetScript("OnEvent", function(_, event, name)
+  if event == "ADDON_LOADED" and name == addonName then
+    QuivermarkDB = ns.Store.Ensure(QuivermarkDB)
+    ns.db = QuivermarkDB
+    ns.MainWindow.Init(ns.db)
+    ns.MinimapButton.Init(ns.db)
+  end
+end)

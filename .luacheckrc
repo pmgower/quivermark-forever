@@ -8,12 +8,15 @@ ignore = { "212" } -- unused arguments (event handlers often ignore some)
 files["spec/**"] = { std = "+busted" }
 
 -- Globals the addon creates.
-globals = { "SLASH_QUIVERMARK1", "SLASH_QUIVERMARK2", "SlashCmdList" }
+globals = { "QuivermarkDB", "SLASH_QUIVERMARK1", "SLASH_QUIVERMARK2", "SlashCmdList" }
 
 -- WoW API the adapters read. Core/ must not use any of these (scripts/check.sh).
 read_globals = {
   "C_Item", "C_Map", "C_SuperTrack", "DEFAULT_CHAT_FRAME", "GetInventoryItemID", "LibStub",
   "UiMapPoint", "UnitFactionGroup", "UnitLevel",
+  -- Window and minimap button
+  "CreateFrame", "GameTooltip", "GetCursorPosition", "IsMouseButtonDown", "IsShiftKeyDown", "UIParent",
+  "UISpecialFrames",
   -- Other addons: QuestieDB's entity tables, and TomTom
   "ItemDB", "NpcDB", "TomTom",
 }

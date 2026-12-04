@@ -2,10 +2,9 @@
 
 Finds the nearest vendor that sells your arrows or shots in WoW Forever, and sets a waypoint to it.
 
-- `/qm`: the 3 nearest friendly vendors for the best ammo for your level and weapon, with a waypoint to the closest
-- `/qm 2`, `/qm 3`: waypoint to another of them
-- `/qm all`: any ammo of your kind you can use
-- `/qm <name>`: ammo by name, e.g. `/qm heavy shot`
+- Minimap button or `/qm`: the window. Nearest lists friendly vendors for your best ammo, closest first; click one for a waypoint
+- Find ammo: every arrow and shot vendors sell, with its level and nearest seller
+- All vendors: every vendor for your kind of ammo, by zone. `/qm <text>` opens the window with that search
 
 Needs QuestieDB (installed with Questie) for vendor data. Uses TomTom for the arrow if you have it,
 otherwise the game's map pin.
