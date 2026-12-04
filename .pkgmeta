@@ -1,0 +1,24 @@
+package-as: Quivermark
+
+move-folders:
+  Quivermark/Quivermark: Quivermark
+
+ignore:
+  - spec
+  - scripts
+  - docs
+  - curseforge
+  - .github
+  - .claude
+  - .busted
+  - .luacheckrc
+  - .stylua.toml
+  - CLAUDE.md
+  - CONTEXT.md
+  - README.md
+  - "*.zip"
+
+# Release notes come from this hand-written, player-facing file, never the commit list.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

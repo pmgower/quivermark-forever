@@ -1,0 +1,25 @@
+## Interface: 16001
+## Title: Quivermark: Forever
+## Notes: Finds the nearest vendor that sells your arrows or shots, and sets a waypoint to it.
+## Author: Pheubar
+## Version: @project-version@
+## IconTexture: Interface\AddOns\Quivermark\Media\quivermark
+## X-License: MIT
+## Dependencies: QuestieDB
+## OptionalDeps: TomTom
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\HereBeDragons\HereBeDragons-2.0.lua
+
+Data\Zones.lua
+Core\Ammo.lua
+Core\Vendors.lua
+Core\Finder.lua
+Core\Format.lua
+Core\Request.lua
+Adapters\Game.lua
+Adapters\Questie.lua
+Adapters\Waypoints.lua
+App.lua
+Adapters\Commands.lua

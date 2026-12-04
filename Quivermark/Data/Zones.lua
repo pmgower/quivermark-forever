@@ -1,0 +1,52 @@
+-- Zones: the game's area ID for each zone that has an ammo vendor, mapped to its UI map ID,
+-- which the map and waypoint APIs take. QuestieDB places NPCs by area ID. Area and map IDs
+-- are Forever's own (its DBC), as listed for Forever by QuestieDB's zone support data.
+local _, ns = ...
+ns = ns or {}
+ns.Zones = {
+  [1] = 1426, -- Dun Morogh
+  [3] = 1418, -- Badlands
+  [10] = 1431, -- Duskwood
+  [11] = 1437, -- Wetlands
+  [12] = 1429, -- Elwynn Forest
+  [14] = 1411, -- Durotar
+  [15] = 1445, -- Dustwallow Marsh
+  [16] = 1447, -- Azshara
+  [17] = 1413, -- The Barrens
+  [33] = 1434, -- Stranglethorn Vale
+  [36] = 1416, -- Alterac Mountains
+  [38] = 1432, -- Loch Modan
+  [40] = 1436, -- Westfall
+  [44] = 1433, -- Redridge Mountains
+  [45] = 1417, -- Arathi Highlands
+  [47] = 1425, -- The Hinterlands
+  [51] = 1427, -- Searing Gorge
+  [85] = 1420, -- Tirisfal Glades
+  [130] = 1421, -- Silverpine Forest
+  [139] = 1423, -- Eastern Plaguelands
+  [141] = 1438, -- Teldrassil
+  [148] = 1439, -- Darkshore
+  [215] = 1412, -- Mulgore
+  [267] = 1424, -- Hillsbrad Foothills
+  [331] = 1440, -- Ashenvale
+  [357] = 1444, -- Feralas
+  [361] = 1448, -- Felwood
+  [400] = 1441, -- Thousand Needles
+  [405] = 1443, -- Desolace
+  [406] = 1442, -- Stonetalon Mountains
+  [440] = 1446, -- Tanaris
+  [490] = 1449, -- Un'Goro Crater
+  [493] = 1450, -- Moonglade
+  [616] = 2482, -- Mount Hyjal
+  [618] = 1452, -- Winterspring
+  [1377] = 1451, -- Silithus
+  [1497] = 1458, -- Undercity
+  [1519] = 1453, -- Stormwind City
+  [1537] = 1455, -- Ironforge
+  [1637] = 1454, -- Orgrimmar
+  [1638] = 1456, -- Thunder Bluff
+  [1657] = 1457, -- Darnassus
+  [2597] = 1459, -- Alterac Valley
+  [16591] = 2548, -- Riverglades
+  [16593] = 2521, -- Zephra's Isle
+}
