@@ -6,6 +6,7 @@
 ## SavedVariables: QuivermarkDB
 ## IconTexture: Interface\AddOns\Quivermark\Media\quivermark
 ## X-License: MIT
+## X-Curse-Project-ID: 1852618
 ## Dependencies: QuestieDB
 ## OptionalDeps: TomTom, LibDBIcon-1.0
 
