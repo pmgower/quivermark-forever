@@ -30,11 +30,10 @@ describe("the addon in a stand-in client", function()
   end)
 
   local function showUnconfirmed()
-    QuivermarkDB.confirmedOnly = false
+    QuivermarkDB.showUnconfirmed = true
   end
 
   it("opens from /qm and the minimap button, nearest vendor first", function()
-    showUnconfirmed()
     SlashCmdList.QUIVERMARK("")
     assert.is_true(ns.MainWindow.IsShown())
     local rows = shownRows()
@@ -46,7 +45,6 @@ describe("the addon in a stand-in client", function()
   end)
 
   it("sets a waypoint when a vendor is clicked", function()
-    showUnconfirmed()
     SlashCmdList.QUIVERMARK("")
     local rows = shownRows()
     rows[2]._scripts.OnClick(rows[2])
@@ -94,7 +92,6 @@ describe("the addon in a stand-in client", function()
     wow.openMerchant(789, 3, { 38, 2512, 2148 }) -- Kimberly: a shirt, Rough Arrow, a belt
     assert.are.same({ items = { [2512] = true }, at = 1765480000 }, QuivermarkDB.seen[789])
     assert.matches("Confirmed: NPC 789 sells item 2512", wow.chat[#wow.chat], 1, true)
-    showUnconfirmed()
     SlashCmdList.QUIVERMARK("")
     -- Kimberly no longer counts for Razor Arrow, so only Avette is left for it.
     assert.are.same({ "Avette Fellwood" }, vendorNames())
@@ -104,16 +101,22 @@ describe("the addon in a stand-in client", function()
     wow.openMerchant(228, 1, { 38 })
     assert.are.same({}, QuivermarkDB.seen[228].items)
     assert.matches("sells no ammo", wow.chat[#wow.chat], 1, true)
-    showUnconfirmed()
     SlashCmdList.QUIVERMARK("")
     assert.are.same({ "Kimberly Hiett" }, vendorNames())
   end)
 
-  it("by default shows only vendors seen selling the ammo", function()
+  it("hides vendors whose title isn't an ammo trade unless asked", function()
+    _G.UnitFactionGroup = function()
+      return "Horde"
+    end
+    QuivermarkDB.seen[6028] = nil
+    ns.Seen[6028] = nil -- as if nobody had checked Burkrum yet
     SlashCmdList.QUIVERMARK("")
-    assert.matches("No confirmed vendors yet", shownRowsText(), 1, true)
-    wow.openMerchant(228, 1, { 3030 })
-    assert.are.same({ "Avette Fellwood" }, vendorNames())
+    assert.matches("No confirmed or likely vendors", shownRowsText(), 1, true)
+    showUnconfirmed()
+    ns.MainWindow.Render()
+    assert.are.same({ "Burkrum" }, vendorNames())
+    assert.matches("unconfirmed", shownRows()[1].cells[1].sub._text, 1, true)
   end)
 
   it("records nothing until the merchant's items have loaded", function()
@@ -126,13 +129,12 @@ describe("the addon in a stand-in client", function()
     assert.are.same({ [3030] = true }, QuivermarkDB.seen[228].items)
   end)
 
-  it("puts a check mark on confirmed vendors and flags the rest", function()
+  it("puts a check mark on confirmed vendors and marks the rest likely", function()
     wow.openMerchant(228, 1, { 3030 })
-    showUnconfirmed()
     SlashCmdList.QUIVERMARK("")
     local rows = shownRows()
     assert.matches("Kimberly Hiett", rows[1].cells[1].top._text, 1, true)
-    assert.matches("unconfirmed", rows[1].cells[1].sub._text, 1, true)
+    assert.matches("likely", rows[1].cells[1].sub._text, 1, true)
     assert.matches("ReadyCheck%-Ready", rows[2].cells[1].top._text)
   end)
 

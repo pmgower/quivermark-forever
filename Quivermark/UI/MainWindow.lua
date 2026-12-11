@@ -13,6 +13,7 @@ local LIST_Y = CHIPS_Y + CHIP_H + 6 + COLS_H
 local REFRESH = 2 -- seconds between distance updates
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t "
+local LIKELY = "|cffe8d48alikely|r"
 local UNCONFIRMED = "|cffffa040unconfirmed|r"
 
 local TABS = {
@@ -150,8 +151,12 @@ local function vendorTooltip(owner, r)
     )
   end
   GameTooltip:AddLine(" ")
-  if v.confirmed then
+  local trust = ns.Vendors.Trust(v)
+  if trust == ns.Vendors.CONFIRMED then
     GameTooltip:AddLine(CHECK .. "Seen selling this ammo in game", 0.49, 0.86, 0.44)
+  elseif trust == ns.Vendors.LIKELY then
+    GameTooltip:AddLine("Likely: an ammo trader nobody has checked yet.", 0.91, 0.83, 0.54)
+    GameTooltip:AddLine("Open its merchant window to confirm it.", 0.91, 0.83, 0.54)
   else
     GameTooltip:AddLine("Unconfirmed: from QuestieDB, which lists some", 1, 0.63, 0.25)
     GameTooltip:AddLine("merchants who don't sell ammo on Forever.", 1, 0.63, 0.25)
@@ -239,10 +244,12 @@ local function vendorCells(r)
   local v = r.vendor
   local name = r.hostile and ("|cffff6b5e" .. v.name .. "|r") or v.name
   local title = v.title or ""
-  if v.confirmed then
+  local trust = ns.Vendors.Trust(v)
+  if trust == ns.Vendors.CONFIRMED then
     name = CHECK .. name
   else
-    title = title ~= "" and (title .. ", " .. UNCONFIRMED) or UNCONFIRMED
+    local label = trust == ns.Vendors.LIKELY and LIKELY or UNCONFIRMED
+    title = title ~= "" and (title .. ", " .. label) or label
   end
   return { { name, title }, { zone, coords }, { sellsText(v) }, { distanceText(r.distance) } }
 end
@@ -290,8 +297,8 @@ local function renderChips()
       end)
     end
   end
-  add("Show unconfirmed", not db.confirmedOnly, function()
-    db.confirmedOnly = not db.confirmedOnly
+  add("Show unconfirmed", db.showUnconfirmed, function()
+    db.showUnconfirmed = not db.showUnconfirmed
   end)
   local other = ctx.faction == "Horde" and "Alliance" or "Horde"
   add("Show " .. other .. " vendors", db.other, function()
@@ -351,7 +358,7 @@ function MainWindow.Render()
   local hasData = buildContext()
   local typed = searchBox and searchBox:GetText()
   state.best, state.other, state.text = db.best, db.other, type(typed) == "string" and typed or ""
-  state.confirmedOnly = db.confirmedOnly
+  state.showUnconfirmed = db.showUnconfirmed
   for _, t in ipairs(tabs) do
     paintBox(t, t.key == state.tab)
   end
@@ -374,8 +381,8 @@ function MainWindow.Render()
     summary = #list .. (#list == 1 and " vendor" or " vendors") .. (label and (" for " .. label) or "")
   end
   if hasData and #list == 0 then
-    if db.confirmedOnly then
-      count = emptyText("No confirmed vendors yet. Open any merchant and Quivermark learns what they sell.")
+    if not db.showUnconfirmed then
+      count = emptyText("No confirmed or likely vendors match. Try another search, or show unconfirmed ones.")
     else
       count = emptyText("No vendors match. Try another search, or show the other faction's vendors.")
     end
@@ -494,9 +501,6 @@ function MainWindow.Init(saved)
   db = saved
   if db.best == nil then
     db.best = true
-  end
-  if db.confirmedOnly == nil then
-    db.confirmedOnly = true -- never send anyone to a vendor nobody has seen selling ammo
   end
   state = { tab = db.tab or ns.View.NEAREST, kind = ns.Ammo.ARROW, text = "" }
 end

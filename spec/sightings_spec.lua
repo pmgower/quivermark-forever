@@ -100,3 +100,49 @@ describe("Sightings", function()
     assert.are.same({ items = { [ROUGH] = true }, at = 1 }, Sightings.Record(mine, 789, {}, 2))
   end)
 end)
+
+describe("Vendors.Trust", function()
+  local function titled(title, confirmed)
+    local v = Vendors.New(1, "x", title, "A", {}, {})
+    v.confirmed = confirmed
+    return v
+  end
+
+  it("trusts what was seen over any title", function()
+    assert.are.equal("confirmed", Vendors.Trust(titled("Heavy Armor Merchant", true)))
+  end)
+
+  -- Real titles of QuestieDB's ammo vendors on Forever, as listed on 2026-12-11.
+  it("calls ammo traders likely", function()
+    for _, t in ipairs({
+      "Bowyer",
+      "Gunsmith",
+      "Fletcher",
+      "Bow Merchant",
+      "Gun Merchant",
+      "Guns and Ammo Merchant",
+      "Bowyer & Fletching Goods",
+      "Ammunition Vendor",
+      "Weaponsmith & Gunsmith",
+      "General Goods",
+      "General Goods Vendor",
+      "General Supplies",
+      "Engineering & General Goods Supplier",
+    }) do
+      assert.are.equal("likely", Vendors.Trust(titled(t)), t)
+    end
+  end)
+
+  it("calls everyone else unconfirmed", function()
+    for _, t in ipairs({
+      "Heavy Armor Merchant",
+      "Weapon Merchant",
+      "Innkeeper",
+      "Quartermaster",
+      "Camp Trader",
+    }) do
+      assert.are.equal("unconfirmed", Vendors.Trust(titled(t)), t)
+    end
+    assert.are.equal("unconfirmed", Vendors.Trust(titled(nil)))
+  end)
+end)

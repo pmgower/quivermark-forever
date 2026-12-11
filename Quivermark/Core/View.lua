@@ -2,10 +2,10 @@
 --
 -- ctx = { catalog, vendors, faction, level, here, locate(spawn), zoneName(spawn) }
 -- state = { kind = "arrow"|"shot", best = bool, item = ammo id or nil, other = bool, text = "",
---           confirmedOnly = bool }
+--           showUnconfirmed = bool }
 --   best: only the best ammo for your level (else any you can use); item: one chosen ammo
 --   (set from the Find ammo tab); other: include the other faction's vendors; text: search box;
---   confirmedOnly: only vendors seen selling the ammo in game.
+--   showUnconfirmed: also list vendors whose trust is "unconfirmed" (see Vendors.Trust).
 local _, ns = ...
 ns = ns or {}
 local View = {}
@@ -59,10 +59,10 @@ local function matches(ctx, r, text, wares)
   return text == "" or haystack(ctx, r, wares):find(text, 1, true) ~= nil
 end
 
-local function confirmed(vendors)
+local function trusted(vendors)
   local out = {}
   for _, v in ipairs(vendors) do
-    if v.confirmed then
+    if ns.Vendors.Trust(v) ~= ns.Vendors.UNCONFIRMED then
       out[#out + 1] = v
     end
   end
@@ -71,7 +71,7 @@ end
 
 -- Vendors for the items, friendly ones plus (if asked) the other faction's.
 local function find(ctx, state, items)
-  local vendors = state.confirmedOnly and confirmed(ctx.vendors) or ctx.vendors
+  local vendors = state.showUnconfirmed and ctx.vendors or trusted(ctx.vendors)
   local query = { vendors = vendors, items = items, here = ctx.here, locate = ctx.locate }
   query.faction = ctx.faction
   local list = ns.Finder.Nearest(query)
