@@ -64,8 +64,8 @@ function Merchant.Read()
     return false
   end
   local before = ns.Sightings.Lookup(ns.Seen, ns.db.seen, id)
-  ns.Sightings.Record(ns.db.seen, id, wares, time())
   local who = UnitName("npc") or ("NPC " .. id)
+  ns.Sightings.Record(ns.db.seen, id, wares, time(), who)
   if #wares > 0 and not before then
     ns.Game.Print("Confirmed: " .. who .. " sells " .. names(wares) .. ".")
   elseif #wares == 0 and listed(id) and not before then

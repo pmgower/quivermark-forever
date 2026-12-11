@@ -5,7 +5,7 @@
 -- Burkrum in Ashenvale is listed with seven kinds of ammo and sells only armor.
 -- So a vendor someone has seen in game wins over what QuestieDB says.
 --
--- A sighting is { items = set of ammo item ids, at = when }. An empty set means
+-- A sighting is { items = set of ammo item ids, at = when, name = merchant's name }. An empty set means
 -- the merchant was seen and sells no ammo, so Quivermark never sends anyone there.
 local _, ns = ...
 ns = ns or {}
@@ -18,13 +18,13 @@ end
 
 -- Records a full read of a merchant's wares: the list of ammo item ids it sells
 -- (empty when it sells none). Returns the sighting it replaced, if any.
-function Sightings.Record(seen, npcId, wares, at)
+function Sightings.Record(seen, npcId, wares, at, name)
   local items = {}
   for _, id in ipairs(wares) do
     items[id] = true
   end
   local before = seen[npcId]
-  seen[npcId] = { items = items, at = at }
+  seen[npcId] = { items = items, at = at, name = name }
   return isSighting(before) and before or nil
 end
 
