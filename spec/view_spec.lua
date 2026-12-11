@@ -86,6 +86,13 @@ describe("View", function()
     assert.are.same({ "Avette", "Thurman", "Kimberly" }, names(View.All(ctx, { kind = "arrow", text = "" })))
   end)
 
+  it("shows only confirmed vendors when asked", function()
+    ctx.vendors[2].confirmed = true
+    local list = View.Nearest(ctx, { kind = "arrow", best = true, confirmedOnly = true, text = "" })
+    ctx.vendors[2].confirmed = nil
+    assert.are.same({ "Avette" }, names(list))
+  end)
+
   it("lists what a vendor sells, lowest level first", function()
     local sells = View.Sells(ctx, ctx.vendors[1])
     assert.are.same({ "Rough Arrow", "Razor Arrow" }, { sells[1].name, sells[2].name })
