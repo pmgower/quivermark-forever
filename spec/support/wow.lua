@@ -114,11 +114,42 @@ function W.install()
   _G.GetInventoryItemID = function(_, slot)
     return slot == 18 and 2504 or nil
   end
+  -- Item class and subclass by id: the bow, two arrows, a shirt and a belt.
+  local kinds =
+    { [2504] = { 2, 2 }, [2512] = { 6, 2 }, [3030] = { 6, 2 }, [38] = { 4, 0 }, [2148] = { 4, 3 } }
   _G.C_Item = {
-    GetItemInfoInstant = function()
-      return 2504, "Weapon", "Bows", "INVTYPE_RANGED", 0, 2, 2
+    GetItemInfoInstant = function(id)
+      local k = kinds[id] or { 15, 0 }
+      return id, "", "", "", 0, k[1], k[2]
+    end,
+    GetItemNameByID = function(id)
+      return "item " .. id
     end,
   }
+  -- The open merchant: W.merchant = { npc = id, items = { item ids, nil for not loaded yet } }.
+  W.merchant = nil
+  _G.UnitGUID = function(unit)
+    return unit == "npc" and W.merchant and ("Creature-0-1-0-1-" .. W.merchant.npc .. "-0000ABCD") or nil
+  end
+  _G.UnitName = function()
+    return W.merchant and ("NPC " .. W.merchant.npc)
+  end
+  _G.GetMerchantNumItems = function()
+    return W.merchant and W.merchant.count or 0
+  end
+  _G.GetMerchantItemID = function(i)
+    return W.merchant.items[i]
+  end
+  _G.strsplit = function(sep, text)
+    local parts = {}
+    for part in (text .. sep):gmatch("(.-)" .. sep) do
+      parts[#parts + 1] = part
+    end
+    return unpack(parts)
+  end
+  _G.time = function()
+    return 1765480000
+  end
   _G.C_Map = {
     GetMapInfo = function(map)
       return { name = map == 1433 and "Redridge Mountains" or "Duskwood" }
@@ -154,7 +185,8 @@ function W.install()
     return ({ ["HereBeDragons-2.0"] = hbd, ["LibDataBroker-1.1"] = ldb, ["LibDBIcon-1.0"] = dbicon })[major]
   end
   local items = {
-    [3030] = { name = "Razor Arrow", class = 6, sub = 2, level = 25, vendors = { 789, 228 } },
+    -- QuestieDB really lists Burkrum (6028) for Razor Arrow; on Forever he sells only armor.
+    [3030] = { name = "Razor Arrow", class = 6, sub = 2, level = 25, vendors = { 789, 228, 6028 } },
     [2512] = { name = "Rough Arrow", class = 6, sub = 2, level = 1, vendors = { 789 } },
     [25] = { name = "Worn Shortsword", class = 2, sub = 7, level = 1 },
   }
@@ -176,6 +208,7 @@ function W.install()
   local npcs = {
     [789] = { "Kimberly Hiett", "Fletcher", "A", { [44] = { { 22, 45.5 } } } },
     [228] = { "Avette Fellwood", "Bowyer", "A", { [10] = { { 73, 44.4 } }, [209] = { { -1, -1 } } } },
+    [6028] = { "Burkrum", "Heavy Armor Merchant", "H", { [331] = { { 73.54, 60.31 } } } },
   }
   local function npc(i)
     return function(id)
@@ -196,6 +229,12 @@ function W.loadToc()
     end
   end
   return ns
+end
+
+-- Opens a merchant: npc id, how many items it shows, and their ids (nil = not loaded yet).
+function W.openMerchant(npc, count, items)
+  W.merchant = { npc = npc, count = count, items = items }
+  W.fire("MERCHANT_SHOW")
 end
 
 -- Sends an event to every frame registered for it.

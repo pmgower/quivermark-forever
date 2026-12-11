@@ -58,6 +58,49 @@ describe("the addon in a stand-in client", function()
     assert.are.equal("all", QuivermarkDB.tab)
   end)
 
+  local function vendorNames()
+    local list = {}
+    for _, f in ipairs(shownRows()) do
+      list[#list + 1] = f.result.vendor.name
+    end
+    return list
+  end
+
+  it("never sends a Horde hunter to Burkrum, whom QuestieDB lists for Razor Arrow", function()
+    _G.UnitFactionGroup = function()
+      return "Horde"
+    end
+    SlashCmdList.QUIVERMARK("")
+    assert.are.same({}, vendorNames())
+  end)
+
+  it("learns what a merchant really sells and marks it confirmed", function()
+    wow.openMerchant(789, 3, { 38, 2512, 2148 }) -- Kimberly: a shirt, Rough Arrow, a belt
+    assert.are.same({ items = { [2512] = true }, at = 1765480000 }, QuivermarkDB.seen[789])
+    assert.matches("Confirmed: NPC 789 sells item 2512", wow.chat[#wow.chat], 1, true)
+    SlashCmdList.QUIVERMARK("")
+    -- Kimberly no longer counts for Razor Arrow, so only Avette is left for it.
+    assert.are.same({ "Avette Fellwood" }, vendorNames())
+  end)
+
+  it("drops a listed vendor seen selling no ammo", function()
+    wow.openMerchant(228, 1, { 38 })
+    assert.are.same({}, QuivermarkDB.seen[228].items)
+    assert.matches("sells no ammo", wow.chat[#wow.chat], 1, true)
+    SlashCmdList.QUIVERMARK("")
+    assert.are.same({ "Kimberly Hiett" }, vendorNames())
+  end)
+
+  it("records nothing until the merchant's items have loaded", function()
+    wow.openMerchant(228, 0, {})
+    assert.is_nil(QuivermarkDB.seen[228])
+    wow.openMerchant(228, 2, { 38, nil })
+    assert.is_nil(QuivermarkDB.seen[228])
+    wow.merchant.items[2] = 3030
+    wow.fire("MERCHANT_UPDATE")
+    assert.are.same({ [3030] = true }, QuivermarkDB.seen[228].items)
+  end)
+
   it("says what's missing without QuestieDB", function()
     _G.ItemDB = nil
     wow.install()

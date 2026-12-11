@@ -14,5 +14,6 @@ function Store.Ensure(db)
   db = tbl(db)
   db.window = tbl(db.window)
   db.minimapIcon = tbl(db.minimapIcon)
+  db.seen = tbl(db.seen) -- npc id -> sighting (see Sightings)
   return db
 end

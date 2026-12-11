@@ -5,9 +5,10 @@ ns = ns or {}
 local Vendors = {}
 ns.Vendors = Vendors
 
--- A vendor: { id, name, title, access, spawns, sells }.
+-- A vendor: { id, name, title, access, spawns, sells, confirmed }.
 -- access is "A", "H" or "AH" (the player factions it trades with), or nil for neither.
 -- spawns is a list of { zone = areaId, x = 0-100, y = 0-100 }; sells is a set of item ids.
+-- confirmed is true once someone has seen it selling that ammo in game (see Sightings).
 function Vendors.New(id, name, title, access, spawns, sells)
   return { id = id, name = name, title = title, access = access, spawns = spawns or {}, sells = sells or {} }
 end

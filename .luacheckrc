@@ -14,6 +14,8 @@ globals = { "QuivermarkDB", "SLASH_QUIVERMARK1", "SLASH_QUIVERMARK2", "SlashCmdL
 read_globals = {
   "C_Item", "C_Map", "C_SuperTrack", "DEFAULT_CHAT_FRAME", "GetInventoryItemID", "LibStub",
   "UiMapPoint", "UnitFactionGroup", "UnitLevel",
+  -- Merchant sightings
+  "GetMerchantItemID", "GetMerchantNumItems", "UnitGUID", "UnitName", "strsplit", "time",
   -- Window and minimap button
   "CreateFrame", "GameTooltip", "GetCursorPosition", "IsMouseButtonDown", "IsShiftKeyDown", "UIParent",
   "UISpecialFrames",
