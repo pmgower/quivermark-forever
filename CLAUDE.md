@@ -7,7 +7,10 @@ Domain terms are in CONTEXT.md.
 - Game client: WoW Forever, `## Interface: 16001`. It is a modern client, not 1.12.
 - Vendor data comes from QuestieDB (ships with Questie), read at run time through its `ItemDB`/`NpcDB`
   globals. Never copy QuestieDB data into this repo: its licence is GPLv3 with an "all rights reserved"
-  caveat. `Data/Zones.lua` holds only Forever area ID to UI map ID facts.
+  caveat. `Data/Zones.lua` holds only Forever area ID to UI map ID facts; `Data/Seen.lua` holds only
+  merchants we checked in game ourselves.
+- QuestieDB's vendor lists are old 1.12 server data and are wrong for some Forever merchants (Burkrum
+  in Ashenvale sells no ammo). What a merchant was seen selling in game always wins.
 - Wowhead data must not be scraped (its terms forbid it) and is Classic, not Forever.
 - Forever's realm name is empty; never key anything by realm.
 - Verify Classic facts against Forever (in game, or the installed QuestieDB) before relying on them.

@@ -17,8 +17,10 @@ Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
 Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 
 Data\Zones.lua
+Data\Seen.lua
 Core\Ammo.lua
 Core\Vendors.lua
+Core\Sightings.lua
 Core\Finder.lua
 Core\Format.lua
 Core\Store.lua
@@ -30,4 +32,5 @@ App.lua
 UI\Window.lua
 UI\MainWindow.lua
 UI\MinimapButton.lua
+Adapters\Merchant.lua
 Adapters\Commands.lua
