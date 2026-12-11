@@ -6,5 +6,5 @@ local _, ns = ...
 ns.Seen = {
   -- Burkrum, Heavy Armor Merchant, Ashenvale 73.5, 60.3 (Splintertree Post).
   -- QuestieDB lists seven kinds of ammo; he sells only armor and shields.
-  [6028] = { items = {}, at = "2026-12-11" },
+  [6028] = { items = {}, at = "2026-12-11", name = "Burkrum" },
 }

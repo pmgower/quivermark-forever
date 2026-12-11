@@ -90,7 +90,7 @@ describe("the addon in a stand-in client", function()
 
   it("learns what a merchant really sells and marks it confirmed", function()
     wow.openMerchant(789, 3, { 38, 2512, 2148 }) -- Kimberly: a shirt, Rough Arrow, a belt
-    assert.are.same({ items = { [2512] = true }, at = 1765480000 }, QuivermarkDB.seen[789])
+    assert.are.same({ items = { [2512] = true }, at = 1765480000, name = "NPC 789" }, QuivermarkDB.seen[789])
     assert.matches("Confirmed: NPC 789 sells item 2512", wow.chat[#wow.chat], 1, true)
     SlashCmdList.QUIVERMARK("")
     -- Kimberly no longer counts for Razor Arrow, so only Avette is left for it.
