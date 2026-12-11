@@ -1,9 +1,11 @@
 -- View: the rows each tab of the window shows. Pure Lua.
 --
 -- ctx = { catalog, vendors, faction, level, here, locate(spawn), zoneName(spawn) }
--- state = { kind = "arrow"|"shot", best = bool, item = ammo id or nil, other = bool, text = "" }
+-- state = { kind = "arrow"|"shot", best = bool, item = ammo id or nil, other = bool, text = "",
+--           confirmedOnly = bool }
 --   best: only the best ammo for your level (else any you can use); item: one chosen ammo
---   (set from the Find ammo tab); other: include the other faction's vendors; text: search box.
+--   (set from the Find ammo tab); other: include the other faction's vendors; text: search box;
+--   confirmedOnly: only vendors seen selling the ammo in game.
 local _, ns = ...
 ns = ns or {}
 local View = {}
@@ -57,9 +59,20 @@ local function matches(ctx, r, text, wares)
   return text == "" or haystack(ctx, r, wares):find(text, 1, true) ~= nil
 end
 
+local function confirmed(vendors)
+  local out = {}
+  for _, v in ipairs(vendors) do
+    if v.confirmed then
+      out[#out + 1] = v
+    end
+  end
+  return out
+end
+
 -- Vendors for the items, friendly ones plus (if asked) the other faction's.
 local function find(ctx, state, items)
-  local query = { vendors = ctx.vendors, items = items, here = ctx.here, locate = ctx.locate }
+  local vendors = state.confirmedOnly and confirmed(ctx.vendors) or ctx.vendors
+  local query = { vendors = vendors, items = items, here = ctx.here, locate = ctx.locate }
   query.faction = ctx.faction
   local list = ns.Finder.Nearest(query)
   if state.other and OTHER[ctx.faction] then
