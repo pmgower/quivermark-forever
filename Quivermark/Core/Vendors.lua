@@ -29,3 +29,28 @@ function Vendors.SellsAny(vendor, items)
   end
   return false
 end
+
+-- How far to trust that a vendor sells what it's listed for:
+--   "confirmed": someone saw it selling that ammo in game (see Sightings).
+--   "likely": never seen, but its title says it trades in bows, guns, arrows or
+--     general goods, the merchants who have always stocked ammo.
+--   "unconfirmed": never seen, and its title says something else. QuestieDB's
+--     wrong entries cluster here (Burkrum, a Heavy Armor Merchant), so these
+--     are hidden unless asked for.
+Vendors.CONFIRMED, Vendors.LIKELY, Vendors.UNCONFIRMED = "confirmed", "likely", "unconfirmed"
+
+local LIKELY_WORDS =
+  { "bow", "gun", "fletch", "arrow", "ammo", "ammunition", "general goods", "general supplies" }
+
+function Vendors.Trust(vendor)
+  if vendor.confirmed then
+    return Vendors.CONFIRMED
+  end
+  local title = (vendor.title or ""):lower()
+  for _, word in ipairs(LIKELY_WORDS) do
+    if title:find(word, 1, true) then
+      return Vendors.LIKELY
+    end
+  end
+  return Vendors.UNCONFIRMED
+end

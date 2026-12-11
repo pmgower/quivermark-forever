@@ -86,11 +86,18 @@ describe("View", function()
     assert.are.same({ "Avette", "Thurman", "Kimberly" }, names(View.All(ctx, { kind = "arrow", text = "" })))
   end)
 
-  it("shows only confirmed vendors when asked", function()
-    ctx.vendors[2].confirmed = true
-    local list = View.Nearest(ctx, { kind = "arrow", best = true, confirmedOnly = true, text = "" })
-    ctx.vendors[2].confirmed = nil
-    assert.are.same({ "Avette" }, names(list))
+  it("hides vendors whose title isn't an ammo trade until asked, unless confirmed", function()
+    local armorer = vendor("Burkrum", "A", 1, 1, { razor })
+    armorer.title = "Heavy Armor Merchant"
+    table.insert(ctx.vendors, armorer)
+    local hidden = names(View.Nearest(ctx, { kind = "arrow", best = true, text = "" }))
+    local shown = names(View.Nearest(ctx, { kind = "arrow", best = true, showUnconfirmed = true, text = "" }))
+    armorer.confirmed = true
+    local confirmed = names(View.Nearest(ctx, { kind = "arrow", best = true, text = "" }))
+    table.remove(ctx.vendors)
+    assert.are.same({ "Kimberly", "Avette" }, hidden)
+    assert.are.same({ "Burkrum", "Kimberly", "Avette" }, shown)
+    assert.are.same({ "Burkrum", "Kimberly", "Avette" }, confirmed)
   end)
 
   it("lists what a vendor sells, lowest level first", function()
