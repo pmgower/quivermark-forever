@@ -32,8 +32,10 @@ local win, db, state, ctx
 local tabs, chips, colHeads, rows = {}, {}, {}, {}
 local searchBox, selectedId, sinceRefresh = nil, nil, 0
 
+-- Tabs and chips take the scheme's accent (Dusk's purple), or its edge when it has none.
 local function edge()
-  return ns.Window.Current().edge
+  local t = ns.Window.Current()
+  return t.accent or t.edge
 end
 
 local function paintBox(b, on)
