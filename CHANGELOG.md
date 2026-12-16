@@ -1,3 +1,9 @@
+## 0.1.2
+
+- New Pheubar Dusk look, shared by all Pheubar addons: near-black windows with a soft purple accent. Windows are now solid, so the game no longer shows through.
+- A redrawn quiver icon for the minimap button.
+- 49 more merchants checked in game now ship with Quivermark, so fewer vendors that sell no ammo show up in your list.
+
 ## 0.1.1
 
 - Fixed: Quivermark sent Horde hunters to Burkrum in Ashenvale, who sells no ammo. The vendor lists it reads from QuestieDB are old and wrong for some Forever merchants.
